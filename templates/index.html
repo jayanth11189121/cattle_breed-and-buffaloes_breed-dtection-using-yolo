@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Animal Breed Identifier</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: url("https://images.unsplash.com/photo-1517423440428-a5a00ad493e8?auto=format&fit=crop&w=1400&q=80") no-repeat center center fixed;
+      background-size: 200%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 90%;
+      max-width: 700px;
+      padding: 40px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      text-align: center;
+      color: white;
+      animation: slideUp 1s ease;
+    }
+
+    h2 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      background: linear-gradient(90deg, #06beb6, #48b1bf);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .file-upload {
+      margin: 20px 0;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .file-label {
+      display: inline-block;
+      padding: 15px 25px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, #06beb6, #48b1bf);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    .file-label:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 14px 28px;
+      background: linear-gradient(135deg, #ff7e5f, #feb47b);
+      border: none;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .preview {
+      margin-top: 20px;
+    }
+
+    .preview img {
+      max-width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+      animation: fadeIn 0.8s ease;
+    }
+
+    /* Smaller predicted result image */
+    .result-img {
+      max-width: 280px;
+      width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+      margin-top: 15px;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .warning {
+      color: #ff4d6d;
+      font-weight: bold;
+      margin-top: 15px;
+      font-size: 16px;
+    }
+
+    .result-title {
+      margin-top: 25px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #ffd166;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="container">
+    <h2>🐄 Animal Breed Identifier 🐃</h2>
+    <form method="POST" enctype="multipart/form-data">
+      <div class="file-upload">
+        <label for="file" class="file-label">📂 Choose Image</label>
+        <input id="file" type="file" name="image" accept="image/*" onchange="previewImage(event)" required>
+      </div>
+      <button type="submit">🚀 Upload & Detect</button>
+    </form>
+
+    <!-- Image Preview -->
+    <div class="preview" id="preview"></div>
+
+    {% if warning %}
+      <p class="warning">{{ warning }}</p>
+    {% endif %}
+
+    {% if result_img %}
+      <p class="result-title">Prediction Result:</p>
+      <img src="{{ url_for('uploaded_file', filename=result_img) }}" alt="Prediction" class="result-img">
+    {% endif %}
+  </div>
+
+  <script>
+    function previewImage(event) {
+      const preview = document.getElementById('preview');
+      preview.innerHTML = '';  // clear previous preview
+
+      // Clear previous predicted image if exists
+      const resultImg = document.querySelector('.result-img');
+      if (resultImg) {
+        resultImg.remove();
+      }
+
+      // Clear previous warning
+      const warning = document.querySelector('.warning');
+      if (warning) {
+        warning.remove();
+      }
+
+      // Show new preview
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(event.target.files[0]);
+      preview.appendChild(img);
+    }
+  </script>
+</body>
+</html>
